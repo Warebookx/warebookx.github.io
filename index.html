@@ -21,7 +21,11 @@ a{color:inherit}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 h1,h2,.logo{font-family:"Syne","Arial Black",sans-serif}
 
-nav{position:sticky;top:0;z-index:10;background:rgba(10,11,22,.75);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav{position:sticky;top:0;z-index:10;background:rgba(10,11,22,.75);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#px-nav{position:absolute;inset:0;width:100%;height:100%;z-index:-1;display:block;-webkit-mask-image:linear-gradient(to top,#000 20%,rgba(0,0,0,.3));mask-image:linear-gradient(to top,#000 20%,rgba(0,0,0,.3))}
+.nav-peek{position:absolute;left:0;right:0;bottom:0;height:24px;overflow:hidden;pointer-events:none;z-index:-1}
+.nav-peek .peek-logo{top:0;width:84px;filter:drop-shadow(0 0 12px rgba(255,138,31,.3))}
+.nav-line{position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,#3ddc84,#2f7bff,#8a5cf6,#e8262a,#ff8a1f);pointer-events:none}
 nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-top:.8rem;padding-bottom:.8rem}
 .logo{display:flex;flex-direction:column;line-height:1;text-decoration:none}
 .logo-name{font-weight:800;font-size:1.3rem;letter-spacing:-.02em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -85,8 +89,19 @@ footer{padding:2rem 0 3rem;color:var(--muted);text-align:center;border-top:1px s
 </style>
 </head>
 <body id="inicio">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <linearGradient id="gOr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffa030"/><stop offset="1" stop-color="#f27a12"/></linearGradient>
+  <symbol id="wb-logo" viewBox="275 18 535 360">
+    <polygon fill="url(#gOr)" points="283,113 800,25 803,226 673,244 704,118 392,166 388,277 283,306"/>
+    <polygon fill="#0b0b12" points="392,166 704,118 673,244 520,250 505,280 388,278"/>
+    <polygon fill="#e32a24" points="408,190 680,133 656,233 503,250 497,274 404,282"/>
+    <polygon fill="#3ddc84" points="526,248 640,231 640,254 527,266"/>
+    <polygon fill="#2fa0e6" points="517,313 803,265 803,370 517,368"/>
+    <polygon fill="#4a43b8" points="283,331 472,303 472,368 283,368"/>
+  </symbol>
+</defs></svg>
 
-<nav><div class="wrap">
+<nav><canvas id="px-nav" aria-hidden="true"></canvas><div class="nav-peek" aria-hidden="true"><svg class="peek-logo" viewBox="0 0 535 360" width="84" height="56" focusable="false"><use href="#wb-logo" width="535" height="360"/></svg></div><span class="nav-line" aria-hidden="true"></span><div class="wrap">
   <a class="logo" href="#inicio" aria-label="Warebookx Oficial">
     <span class="logo-name">WAREBOOKX</span>
     <span class="logo-sub">OFICIAL</span>
@@ -101,15 +116,7 @@ footer{padding:2rem 0 3rem;color:var(--muted);text-align:center;border-top:1px s
 </header>
 <div class="pixels" aria-hidden="true">
   <div class="peek">
-    <svg class="peek-logo" viewBox="275 18 535 360" width="150" height="101" focusable="false">
-      <defs><linearGradient id="gOr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffa030"/><stop offset="1" stop-color="#f27a12"/></linearGradient></defs>
-      <polygon fill="url(#gOr)" points="283,113 800,25 803,226 673,244 704,118 392,166 388,277 283,306"/>
-      <polygon fill="#0b0b12" points="392,166 704,118 673,244 520,250 505,280 388,278"/>
-      <polygon fill="#e32a24" points="408,190 680,133 656,233 503,250 497,274 404,282"/>
-      <polygon fill="#3ddc84" points="526,248 640,231 640,254 527,266"/>
-      <polygon fill="#2fa0e6" points="517,313 803,265 803,370 517,368"/>
-      <polygon fill="#4a43b8" points="283,331 472,303 472,368 283,368"/>
-    </svg>
+    <svg class="peek-logo" viewBox="0 0 535 360" width="150" height="101" focusable="false"><use href="#wb-logo" width="535" height="360"/></svg>
   </div>
   <div class="peek-line"></div>
   <canvas id="px"></canvas>
@@ -176,12 +183,10 @@ footer{padding:2rem 0 3rem;color:var(--muted);text-align:center;border-top:1px s
 <footer>© 2023 Warebookx</footer>
 
 <script>
-(function () {
-  var wrap = document.querySelector('.pixels');
-  if (!wrap) return;
-  var cv = document.getElementById('px');
+function pixelFx(o) {
+  var wrap = o.wrap, cv = o.cv, logo = o.logo;
+  if (!wrap || !cv) return;
   var ctx = cv.getContext('2d');
-  var logo = wrap.querySelector('.peek-logo');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var COLORS = ['#3ddc84', '#2f7bff', '#8a5cf6', '#e8262a', '#ff8a1f'];
   var GAP = 2;
@@ -209,6 +214,7 @@ footer{padding:2rem 0 3rem;color:var(--muted);text-align:center;border-top:1px s
       light(x, y, colorAt(x), amt);
     }
   }
+  function rowAt(k) { return Math.round((o.yMin + k * (o.yMax - o.yMin)) * (rows - 1)); }
   function kick() { if (!raf) raf = requestAnimationFrame(frame); }
 
   function setup() {
@@ -216,7 +222,7 @@ footer{padding:2rem 0 3rem;color:var(--muted);text-align:center;border-top:1px s
     if (!w || !h) return;
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
-    cell = w < 480 ? 12 : 16;
+    cell = w < 480 ? o.cellSmall : o.cellBig;
     cols = Math.ceil(w / cell); rows = Math.ceil(h / cell);
     lv = new Float32Array(cols * rows);
     ci = new Uint8Array(cols * rows);
@@ -225,9 +231,9 @@ footer{padding:2rem 0 3rem;color:var(--muted);text-align:center;border-top:1px s
     if (reduce) {
       for (var k = 0; k < 18; k++) {
         var x = Math.floor(Math.random() * cols);
-        var y = Math.floor(Math.random() * rows * 0.6);
+        var y = rowAt(Math.random());
         light(x, y, colorAt(x), 0.75);
-        keep[y * cols + x] = 1;
+        if (y >= 0 && y < rows) keep[y * cols + x] = 1;
       }
     }
     kick();
@@ -245,7 +251,7 @@ footer{padding:2rem 0 3rem;color:var(--muted);text-align:center;border-top:1px s
       var a = lv[i];
       if (a <= 0) continue;
       x = i % cols; y = (i / cols) | 0;
-      ctx.globalAlpha = a;
+      ctx.globalAlpha = a * o.max;
       ctx.fillStyle = COLORS[ci[i]];
       ctx.fillRect(x * cell, y * cell, s, s);
     }
@@ -266,16 +272,19 @@ footer{padding:2rem 0 3rem;color:var(--muted);text-align:center;border-top:1px s
       for (var g = 0; g < agents.length; g++) {
         var A = agents[g];
         var x = Math.round((Math.sin(t * A.a + A.p) * 0.5 + 0.5) * (cols - 1));
-        var y = Math.round((Math.sin(t * A.b + A.q) * 0.5 + 0.5) * (rows - 1) * 0.75);
+        var y = rowAt(Math.sin(t * A.b + A.q) * 0.5 + 0.5);
         if (prev[g]) line(prev[g][0], prev[g][1], x, y, 0.9); else light(x, y, colorAt(x), 0.9);
         prev[g] = [x, y];
       }
       if (Math.random() < dt * 0.012) {
-        light(Math.floor(Math.random() * cols), Math.floor(Math.random() * rows * 0.75), Math.floor(Math.random() * 5), 0.8);
+        light(Math.floor(Math.random() * cols), rowAt(Math.random()), Math.floor(Math.random() * 5), 0.8);
       }
-      var target = ptr.inside ? Math.max(-40, Math.min(40, (ptr.x - w / 2) * 0.08)) : Math.sin(t * 0.0006) * 28;
-      lx += (target - lx) * 0.06;
-      logo.style.setProperty('--lx', lx.toFixed(1) + 'px');
+      if (logo) {
+        var mx = o.lxMax(w);
+        var target = ptr.inside ? Math.max(-mx, Math.min(mx, (ptr.x - w / 2) * o.lxFollow)) : Math.sin(t * o.lxSpeed) * o.lxAmp(w);
+        lx += (target - lx) * 0.06;
+        logo.style.setProperty('--lx', lx.toFixed(1) + 'px');
+      }
     }
     draw();
     if ((!reduce && visible) || lit) raf = requestAnimationFrame(frame);
@@ -303,7 +312,27 @@ footer{padding:2rem 0 3rem;color:var(--muted);text-align:center;border-top:1px s
   if ('ResizeObserver' in window) new ResizeObserver(setup).observe(cv);
   else window.addEventListener('resize', setup);
   setup();
-})();
+}
+
+/* Franja bajo la portada */
+pixelFx({
+  wrap: document.querySelector('.pixels'),
+  cv: document.getElementById('px'),
+  logo: document.querySelector('.pixels .peek-logo'),
+  cellBig: 16, cellSmall: 12, max: 1, yMin: 0, yMax: 0.75,
+  lxSpeed: 0.0006, lxAmp: function (w) { return 28; },
+  lxFollow: 0.08, lxMax: function (w) { return 40; }
+});
+
+/* Barra de arriba */
+pixelFx({
+  wrap: document.querySelector('nav'),
+  cv: document.getElementById('px-nav'),
+  logo: document.querySelector('.nav-peek .peek-logo'),
+  cellBig: 12, cellSmall: 10, max: 0.65, yMin: 0.3, yMax: 1,
+  lxSpeed: 0.0003, lxAmp: function (w) { return w * 0.38; },
+  lxFollow: 0.85, lxMax: function (w) { return w * 0.45; }
+});
 </script>
 </body>
 </html>
