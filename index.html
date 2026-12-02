@@ -23,8 +23,10 @@ h1,h2,.logo{font-family:"Syne","Arial Black",sans-serif}
 
 nav{position:sticky;top:0;z-index:10;background:rgba(10,11,22,.75);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 #px-nav{position:absolute;inset:0;width:100%;height:100%;z-index:-1;display:block;-webkit-mask-image:linear-gradient(to top,#000 20%,rgba(0,0,0,.3));mask-image:linear-gradient(to top,#000 20%,rgba(0,0,0,.3))}
+.nav-rider{position:absolute;left:50%;bottom:2px;width:50px;height:34px;transform:translateX(calc(-50% + var(--lx,0px)));pointer-events:none;filter:drop-shadow(0 0 10px var(--glow,rgba(255,138,31,.4)))}
+.nav-rider svg{display:block;width:100%;height:100%}
 .nav-line{position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,#3ddc84,#2f7bff,#8a5cf6,#e8262a,#ff8a1f);pointer-events:none}
-nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-top:.8rem;padding-bottom:.8rem}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-top:.8rem;padding-bottom:2.3rem}
 .logo{display:flex;flex-direction:column;line-height:1;text-decoration:none}
 .logo-name{font-weight:800;font-size:1.3rem;letter-spacing:-.02em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .logo-sub{margin-top:.35rem;font:700 .85rem "DM Sans",system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase;background:var(--grad-rev);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -33,10 +35,7 @@ nav ul a{text-decoration:none;color:var(--muted)}
 nav ul a:hover{color:var(--ink)}
 @media (min-width:48rem){nav .wrap{max-width:none;padding-left:8.4%;padding-right:8.4%}}
 
-.nav-mark{flex:1;display:flex;justify-content:center;align-items:center}
-.nav-mark svg{display:block;width:72px;height:48px;filter:drop-shadow(0 0 14px rgba(255,138,31,.35))}
 .aviso{font-size:.8rem;font-weight:700;color:var(--or);border:1px solid var(--or);border-radius:999px;padding:.25rem .9rem;white-space:nowrap}
-@media (max-width:56rem){nav .wrap{flex-wrap:wrap;row-gap:.5rem}.nav-mark{order:3;flex-basis:100%}.nav-mark svg{width:54px;height:36px}}
 
 .hero{position:relative}
 .hero img{display:block;width:100%;height:auto;max-height:90vh;object-fit:cover;object-position:center 65%}
@@ -97,14 +96,21 @@ footer{position:relative;isolation:isolate;overflow:hidden;color:var(--muted)}
     <polygon fill="#2fa0e6" points="517,313 803,265 803,370 517,368"/>
     <polygon fill="#4a43b8" points="283,331 472,303 472,368 283,368"/>
   </symbol>
+  <symbol id="wb-logo-mono" viewBox="275 18 535 360">
+    <polygon style="fill:var(--c0)" points="283,113 800,25 803,226 673,244 704,118 392,166 388,277 283,306"/>
+    <polygon fill="#0b0b12" points="392,166 704,118 673,244 520,250 505,280 388,278"/>
+    <polygon style="fill:var(--c1)" points="408,190 680,133 656,233 503,250 497,274 404,282"/>
+    <polygon style="fill:var(--c2)" points="526,248 640,231 640,254 527,266"/>
+    <polygon style="fill:var(--c3)" points="517,313 803,265 803,370 517,368"/>
+    <polygon style="fill:var(--c4)" points="283,331 472,303 472,368 283,368"/>
+  </symbol>
 </defs></svg>
 
-<nav><canvas id="px-nav" aria-hidden="true"></canvas><span class="nav-line" aria-hidden="true"></span><div class="wrap">
+<nav><canvas id="px-nav" aria-hidden="true"></canvas><span class="nav-line" aria-hidden="true"></span><div class="nav-rider" aria-hidden="true"><svg viewBox="0 0 535 360" width="50" height="34" focusable="false"><use href="#wb-logo" width="535" height="360"/><g class="mono" style="opacity:0"><use href="#wb-logo-mono" width="535" height="360"/></g></svg></div><div class="wrap">
   <a class="logo" href="#inicio" aria-label="Warebookx Oficial">
     <span class="logo-name">WAREBOOKX</span>
     <span class="logo-sub">OFICIAL</span>
   </a>
-  <div class="nav-mark" aria-hidden="true"><svg viewBox="0 0 535 360" width="72" height="48" focusable="false"><use href="#wb-logo" width="535" height="360"/></svg></div>
   <ul><li><a href="#inicio">Inicio</a></li><li><a href="#escuchar">Escuchar</a></li><li><a href="#musica">Música</a></li><li><a href="#marcas">Marcas</a></li><li><a href="#contacto">Contacto</a></li></ul>
 </div></nav>
 
@@ -324,7 +330,7 @@ function pixelFx(o) {
 pixelFx({
   wrap: document.querySelector('nav'),
   cv: document.getElementById('px-nav'),
-  avoid: '.logo, ul a, .nav-mark svg',
+  avoid: '.logo, ul a',
   cellBig: 12, cellSmall: 10, max: 0.65, yMin: 0.1, yMax: 1,
   agents: false, sparkles: true
 });
@@ -337,6 +343,59 @@ pixelFx({
   cellBig: 16, cellSmall: 12, max: 0.9, yMin: 0, yMax: 1,
   agents: true, sparkles: false
 });
+
+/* Logo sobre la línea de colores: sigue al ratón y toma su color */
+function rider(nav) {
+  var el = nav && nav.querySelector('.nav-rider');
+  if (!el) return;
+  var mono = el.querySelector('.mono');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var STOPS = [[61, 220, 132], [47, 123, 255], [138, 92, 246], [232, 38, 42], [255, 138, 31]];
+  var x = 0, tx = 0, s = 0, ts = 0, raf = 0;
+
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function lineColor(u) {
+    u = clamp(u, 0, 1) * 4;
+    var i = Math.min(3, Math.floor(u)), f = u - i;
+    return STOPS[i].map(function (c, k) { return Math.round(c + (STOPS[i + 1][k] - c) * f); });
+  }
+  function shade(c, f) {
+    return f <= 1 ? c.map(function (v) { return Math.round(v * f); })
+                  : c.map(function (v) { return Math.round(v + (255 - v) * (f - 1)); });
+  }
+  function rgb(c) { return 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')'; }
+  function apply() {
+    var w = nav.clientWidth || 1;
+    var c = lineColor(0.5 + x / w);
+    el.style.setProperty('--lx', x.toFixed(1) + 'px');
+    el.style.setProperty('--c0', rgb(c));
+    el.style.setProperty('--c1', rgb(shade(c, 0.72)));
+    el.style.setProperty('--c2', rgb(shade(c, 1.35)));
+    el.style.setProperty('--c3', rgb(shade(c, 0.9)));
+    el.style.setProperty('--c4', rgb(shade(c, 0.55)));
+    el.style.setProperty('--glow', 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + (0.4 * s).toFixed(2) + ')');
+    mono.style.opacity = s.toFixed(3);
+  }
+  function step() {
+    raf = 0;
+    if (reduce) { x = tx; s = ts; } else { x += (tx - x) * 0.14; s += (ts - s) * 0.14; }
+    apply();
+    if (!reduce && (Math.abs(tx - x) > 0.3 || Math.abs(ts - s) > 0.01)) raf = requestAnimationFrame(step);
+  }
+  function kick() { if (!raf) raf = requestAnimationFrame(step); }
+
+  nav.addEventListener('pointermove', function (e) {
+    var r = nav.getBoundingClientRect(), w = r.width;
+    tx = clamp(e.clientX - r.left - w / 2, -(w / 2 - 30), w / 2 - 30);
+    var d = Math.abs(tx) / (w / 2);
+    var k = clamp((d - 0.12) / 0.58, 0, 1);
+    ts = k * k * (3 - 2 * k);
+    kick();
+  });
+  nav.addEventListener('pointerleave', function () { tx = 0; ts = 0; kick(); });
+  apply();
+}
+rider(document.querySelector('nav'));
 </script>
 </body>
 </html>
