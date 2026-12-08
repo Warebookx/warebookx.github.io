@@ -2,7 +2,7 @@
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;color:var(--ink);font:1.0625rem/1.6 "DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
-background:radial-gradient(55rem 28rem at 90% 0,rgba(232,38,42,.20),transparent 65%),radial-gradient(50rem 30rem at 0 40%,rgba(47,123,255,.15),transparent 65%),var(--bg)}
+background:radial-gradient(55rem 28rem at 90% 0,rgba(232,38,42,.20),transparent 65%),radial-gradient(50rem 30rem at 0 40%,rgba(47,123,255,.15),transparent 65%),radial-gradient(45rem 32rem at 100% 30%,rgba(232,38,42,.17),transparent 65%),radial-gradient(45rem 32rem at 0 58%,rgba(138,92,246,.17),transparent 65%),radial-gradient(45rem 32rem at 100% 78%,rgba(47,123,255,.15),transparent 65%),radial-gradient(45rem 32rem at 0 96%,rgba(255,138,31,.16),transparent 65%),var(--bg)}
 a{color:inherit}
 :focus-visible{outline:3px solid var(--or);outline-offset:3px}
 .wrap{max-width:62rem;margin:0 auto;padding:0 1.25rem}
@@ -116,3 +116,11 @@ footer{position:relative;isolation:isolate;overflow:hidden;color:var(--muted)}
 .linea li::before{content:"";position:absolute;left:-1.6rem;top:.35rem;width:1rem;height:1rem;border-radius:50%;background:var(--bg);border:3px solid var(--or)}
 .linea b{display:block;font:800 1.3rem "Syne","Arial Black",sans-serif}
 .linea p{margin:.2rem 0 0;color:var(--muted)}
+
+/* tarjetas iguales e iconos */
+.grid{grid-auto-rows:1fr}
+.card{display:flex;flex-direction:column;height:100%}
+.card .ph{flex:none}
+.card span{flex-direction:column;justify-content:flex-start;gap:.15rem}
+.ph svg{display:block;width:46%;height:auto}
+.ph .ph-logo{width:68%}
