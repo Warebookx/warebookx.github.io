@@ -124,3 +124,10 @@ footer{position:relative;isolation:isolate;overflow:hidden;color:var(--muted)}
 .card span{flex-direction:column;justify-content:flex-start;gap:.15rem}
 .ph svg{display:block;width:46%;height:auto}
 .ph .ph-logo{width:68%}
+
+/* miniaturas con título */
+.galeria.con-titulo{grid-template-columns:repeat(auto-fill,minmax(13rem,1fr))}
+.galeria.con-titulo a{aspect-ratio:auto}
+.galeria.con-titulo img{height:auto;aspect-ratio:16/9}
+.galeria.con-titulo span{top:.5rem;bottom:auto}
+.galeria.con-titulo em{display:block;padding:.6rem .8rem .8rem;font-style:normal;font-weight:700;font-size:.9rem;line-height:1.3;color:var(--ink)}

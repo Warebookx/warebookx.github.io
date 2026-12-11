@@ -8,6 +8,7 @@ function pixelFx(o) {
   var cell, cols, rows, w, h, dpr, lv, ci, keep, blocked;
   var raf = 0, last = 0, visible = true;
   var ptr = { cx: null, cy: null };
+  var t0 = 0, fase = 0, fijos = [];
   var prev = [null, null, null];
   var agents = [
     { a: 0.00031, b: 0.00047, p: 0.0, q: 1.3 },
@@ -33,6 +34,19 @@ function pixelFx(o) {
   function rowAt(k) { return Math.round((o.yMin + k * (o.yMax - o.yMin)) * (rows - 1)); }
   function kick() { if (!raf) raf = requestAnimationFrame(frame); }
 
+  function recolocar() {
+    var k, n = o.fijosN || 12, intentos = 0;
+    for (k = 0; k < fijos.length; k++) keep[fijos[k]] = 0;
+    fijos = [];
+    while (fijos.length < n && intentos++ < 300) {
+      var x = Math.floor(Math.random() * cols), y = rowAt(Math.random());
+      if (x < 0 || y < 0 || x >= cols || y >= rows) continue;
+      var i = y * cols + x;
+      if (blocked[i] || keep[i]) continue;
+      lv[i] = 0.75; ci[i] = colorAt(x); keep[i] = 1; fijos.push(i);
+    }
+  }
+
   function setup() {
     w = cv.clientWidth; h = cv.clientHeight;
     if (!w || !h) return;
@@ -44,6 +58,7 @@ function pixelFx(o) {
     ci = new Uint8Array(cols * rows);
     keep = new Uint8Array(cols * rows);
     blocked = new Uint8Array(cols * rows);
+    fase = -1; fijos = [];
     prev = [null, null, null];
     /* zonas con letras: ninguna luz se enciende debajo */
     var cr = cv.getBoundingClientRect();
@@ -98,6 +113,11 @@ function pixelFx(o) {
       if (lv[i] < 0.03) lv[i] = 0; else lit = true;
     }
     if (!reduce) {
+      if (o.fijar) {
+        if (!t0) t0 = t;
+        var f2 = Math.floor((t - t0) / o.fijar);
+        if (f2 !== fase) { fase = f2; if (fase >= 1) recolocar(); }
+      }
       if (o.agents) {
         for (var g = 0; g < agents.length; g++) {
           var A = agents[g];
@@ -107,7 +127,7 @@ function pixelFx(o) {
           prev[g] = [x, y];
         }
       }
-      if (o.sparkles && Math.random() < dt * 0.012) {
+      if (o.sparkles && (!o.fijar || fase < 1) && Math.random() < dt * 0.012) {
         light(Math.floor(Math.random() * cols), rowAt(Math.random()), Math.floor(Math.random() * 5), 0.8);
       }
     }
@@ -146,7 +166,7 @@ pixelFx({
   cv: document.getElementById('px-nav'),
   avoid: '.logo, ul a',
   cellBig: 12, cellSmall: 10, max: 0.65, yMin: 0.1, yMax: 1,
-  agents: false, sparkles: true
+  agents: false, sparkles: true, fijar: 30000, fijosN: 14
 });
 
 /* Pie de página: solo las luces que van de lado a lado */
