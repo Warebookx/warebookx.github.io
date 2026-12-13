@@ -131,3 +131,5 @@ footer{position:relative;isolation:isolate;overflow:hidden;color:var(--muted)}
 .galeria.con-titulo img{height:auto;aspect-ratio:16/9}
 .galeria.con-titulo span{top:.5rem;bottom:auto}
 .galeria.con-titulo em{display:block;padding:.6rem .8rem .8rem;font-style:normal;font-weight:700;font-size:.9rem;line-height:1.3;color:var(--ink)}
+.galeria.con-titulo a{border:0}
+.galeria.con-titulo a:hover{box-shadow:0 10px 30px rgba(255,138,31,.2)}
